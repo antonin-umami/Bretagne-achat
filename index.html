@@ -242,7 +242,8 @@ const REG0=new THREE.Color('#ebeaf2'),REG1=new THREE.Color('#dcdaeb'),REGH=new T
 const regLine=new LineMaterial({color:0xc6c4dc,linewidth:1,transparent:true,opacity:.9,depthWrite:false});lineMats.push(regLine);
 const TOWER={};
 // loupe : la Bretagne garde sa taille, le reste de la France est resserré autour de lui
-const R0=88,KW=1,warp=([x,y])=>{const r=Math.hypot(x,y);if(r<=R0)return [x,y];const k=(R0+(r-R0)*KW)/r;return [x*k,y*k]};
+// le reste de la France est réduit d'un même facteur autour de la frontière est de la Bretagne : formes et proportions des régions conservées
+const WANC=[68,-6],KF=.5,warp=([x,y])=>[WANC[0]+(x-WANC[0])*KF,WANC[1]+(y-WANC[1])*KF];
 const regs={};
 for(const [n,g0] of Object.entries(FR)){const g={rings:g0.rings.map(r=>r.map(warp)),c:warp(g0.c)};
   const shapes=g.rings.map(r=>new THREE.Shape(r.map(p=>new THREE.Vector2(p[0],p[1]))));
@@ -440,7 +441,9 @@ renderer.domElement.addEventListener('pointerdown',e=>{downAt=[e.clientX,e.clien
 renderer.domElement.addEventListener('pointerup',e=>{if(!downAt||Math.hypot(e.clientX-downAt[0],e.clientY-downAt[1])>6)return;const p=pick(e);
   if(p.startsWith('C:')){openDetail(p.slice(2));return}
   // en vue département, un clic à côté ne fait pas dézoomer : seuls un autre département ou « Tous les marchés » font changer de vue
-  if(depView()&&(!p||p===state.sel||p.startsWith('R:'))){closeDetail();return}
+  // en vue département : un clic dans le département ferme le détail, un clic hors de la Bretagne ramène à tous les marchés
+  if(depView()&&p===state.sel){closeDetail();return}
+  if(depView()&&(!p||p.startsWith('R:'))){state.sel='';build();return}
   if(p.startsWith('R:')&&!(regs[p.slice(2)].goal>0))return;state.sel=p&&p!==state.sel?p:'';build()});
 document.getElementById('reset').addEventListener('click',()=>{state.sel='';build()});
 document.getElementById('vals').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;state.v=b.dataset.v;
