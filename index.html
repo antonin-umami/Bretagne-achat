@@ -243,11 +243,10 @@ const regLine=new LineMaterial({color:0xc6c4dc,linewidth:1,transparent:true,opac
 const TOWER={};
 // loupe : la Bretagne garde sa taille, le reste de la France est resserré autour de lui
 // le reste de la France est réduit d'un même facteur autour de la frontière est de la Bretagne : formes et proportions des régions conservées
-// le reste de la France est réduit de moitié, mais en douceur : tout près de la Bretagne rien ne bouge (les frontières restent jointes),
-// et la réduction s'applique pleinement à partir d'environ 70 unités de la côte bretonne
-const WANC=[68,-6],KF=.5,WD=70,BPTS=[];for(const g of Object.values(GEO))for(const r of g.rings)for(let i=0;i<r.length;i+=2)BPTS.push(r[i]);
+// la France garde sa taille près de la Bretagne et rétrécit légèrement à mesure qu'on s'en éloigne (jusqu'à 78 % au plus loin)
+const WANC=[68,-6],KF=.78,WD=260,BPTS=[];for(const g of Object.values(GEO))for(const r of g.rings)for(let i=0;i<r.length;i+=2)BPTS.push(r[i]);
 const warp=([x,y])=>{let d=1e9;for(const [bx,by] of BPTS){const q=(x-bx)*(x-bx)+(y-by)*(y-by);if(q<d)d=q}d=Math.sqrt(d);
-  let t=Math.min(1,d/WD);t=t*t*(3-2*t);const sx=WANC[0]+(x-WANC[0])*KF,sy=WANC[1]+(y-WANC[1])*KF;return [x+(sx-x)*t,y+(sy-y)*t]};
+  const t=Math.min(1,d/WD);const sx=WANC[0]+(x-WANC[0])*KF,sy=WANC[1]+(y-WANC[1])*KF;return [x+(sx-x)*t,y+(sy-y)*t]};
 const regs={};
 for(const [n,g0] of Object.entries(FR)){const g={rings:g0.rings.map(r=>r.map(warp)),c:warp(g0.c)};
   const shapes=g.rings.map(r=>new THREE.Shape(r.map(p=>new THREE.Vector2(p[0],p[1]))));
@@ -422,7 +421,9 @@ function updateText(){
 let camGoal=null;const VIEW=new THREE.Vector3(0,.66,.75).normalize(),fitCam=new THREE.PerspectiveCamera(30,1,1,4000);
 const DEPB={};for(const c of codes){let a=1e9,b=-1e9,e=1e9,f=-1e9;for(const r of GEO[c].rings)for(const [x,y] of r){a=Math.min(a,x);b=Math.max(b,x);e=Math.min(e,-y);f=Math.max(f,-y)}DEPB[c]=[a-2,b+2,e-3,f+2]}
 function frame(){const w=stage.clientWidth,h=stage.clientHeight,dsel=depView();let [x0,x1,z0,z1]=dsel?DEPB[state.sel]:MAPB;if(!dsel&&RB())z0=Math.min(z0,-HUBP[1]-8);
-  for(const R of Object.values(regs))if(R.goal>0){x0=Math.min(x0,R.x-6);x1=Math.max(x1,R.x+6);z0=Math.min(z0,R.z-6);z1=Math.max(z1,R.z+6)}
+  // vue d'ensemble : la Bretagne au centre, avec assez de marge pour voir la France proche ; une région sélectionnée reste incluse
+  if(!dsel){const W=MAPB[1]-MAPB[0],H=MAPB[3]-MAPB[2];x0=MAPB[0]-W*.5;x1=MAPB[1]+W*.5;z0=Math.min(z0,MAPB[2]-H*.25);z1=MAPB[3]+H*.25;
+    if(state.sel.startsWith('R:')){const R=regs[state.sel.slice(2)];if(R){x0=Math.min(x0,R.x-6);x1=Math.max(x1,R.x+6);z0=Math.min(z0,R.z-6);z1=Math.max(z1,R.z+6)}}}
   const t=new THREE.Vector3((x0+x1)/2,0,(z0+z1)/2),pts=[];for(const x of [x0,x1])for(const z of [z0,z1])for(const y of (dsel?[0,6]:[0,RB()?HUBY+8:14]))pts.push(new THREE.Vector3(x,y,z));
   fitCam.aspect=w/h;fitCam.updateProjectionMatrix();const v=new THREE.Vector3();
   const ok=d=>{fitCam.position.copy(t).addScaledVector(VIEW,d);fitCam.lookAt(t);fitCam.updateMatrixWorld();
