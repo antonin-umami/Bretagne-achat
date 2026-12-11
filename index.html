@@ -242,7 +242,7 @@ const REG0=new THREE.Color('#ebeaf2'),REG1=new THREE.Color('#dcdaeb'),REGH=new T
 const regLine=new LineMaterial({color:0xc6c4dc,linewidth:1,transparent:true,opacity:.9,depthWrite:false});lineMats.push(regLine);
 const TOWER={};
 // loupe : la Bretagne garde sa taille, le reste de la France est resserré autour de lui
-const R0=88,KW=.32,warp=([x,y])=>{const r=Math.hypot(x,y);if(r<=R0)return [x,y];const k=(R0+(r-R0)*KW)/r;return [x*k,y*k]};
+const R0=88,KW=1,warp=([x,y])=>{const r=Math.hypot(x,y);if(r<=R0)return [x,y];const k=(R0+(r-R0)*KW)/r;return [x*k,y*k]};
 const regs={};
 for(const [n,g0] of Object.entries(FR)){const g={rings:g0.rings.map(r=>r.map(warp)),c:warp(g0.c)};
   const shapes=g.rings.map(r=>new THREE.Shape(r.map(p=>new THREE.Vector2(p[0],p[1]))));
