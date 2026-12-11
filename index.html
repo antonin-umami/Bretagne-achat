@@ -422,7 +422,7 @@ let camGoal=null;const VIEW=new THREE.Vector3(0,.66,.75).normalize(),fitCam=new 
 const DEPB={};for(const c of codes){let a=1e9,b=-1e9,e=1e9,f=-1e9;for(const r of GEO[c].rings)for(const [x,y] of r){a=Math.min(a,x);b=Math.max(b,x);e=Math.min(e,-y);f=Math.max(f,-y)}DEPB[c]=[a-2,b+2,e-3,f+2]}
 function frame(){const w=stage.clientWidth,h=stage.clientHeight,dsel=depView();let [x0,x1,z0,z1]=dsel?DEPB[state.sel]:MAPB;if(!dsel&&RB())z0=Math.min(z0,-HUBP[1]-8);
   // vue d'ensemble : la Bretagne au centre, avec assez de marge pour voir la France proche ; une région sélectionnée reste incluse
-  if(!dsel){const W=MAPB[1]-MAPB[0],H=MAPB[3]-MAPB[2];x0=MAPB[0]-W*.5;x1=MAPB[1]+W*.5;z0=Math.min(z0,MAPB[2]-H*.25);z1=MAPB[3]+H*.25;
+  if(!dsel){const W=MAPB[1]-MAPB[0],H=MAPB[3]-MAPB[2];x0=MAPB[0]-W*.12;x1=MAPB[1]+W*.12;z0=Math.min(z0,MAPB[2]-H*.08);z1=MAPB[3]+H*.08;
     if(state.sel.startsWith('R:')){const R=regs[state.sel.slice(2)];if(R){x0=Math.min(x0,R.x-6);x1=Math.max(x1,R.x+6);z0=Math.min(z0,R.z-6);z1=Math.max(z1,R.z+6)}}}
   const t=new THREE.Vector3((x0+x1)/2,0,(z0+z1)/2),pts=[];for(const x of [x0,x1])for(const z of [z0,z1])for(const y of (dsel?[0,6]:[0,RB()?HUBY+8:14]))pts.push(new THREE.Vector3(x,y,z));
   fitCam.aspect=w/h;fitCam.updateProjectionMatrix();const v=new THREE.Vector3();
